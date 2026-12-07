@@ -1362,9 +1362,9 @@ try {
 <!-- COMMUNITY DETAIL MODAL -->
 <div id="postDetailModal" class="modal-bg hidden">
   <div class="modal-card" style="max-height:85vh;overflow-y:auto;">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px 8px;">
       <span id="pdCat" class="pill pill-indigo"></span>
-      <div class="row" style="flex:0 0 auto;gap:6px;">
+      <div class="row" style="flex:0 1 auto;max-width:100%;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
         <button id="pdEditBtn" class="btn btn-outline btn-sm hidden" style="margin:0;" onclick="openPostEditFromDetail()">수정</button>
         <button id="pdDeleteBtn" class="btn btn-outline btn-sm hidden" style="margin:0;color:var(--red);border-color:rgba(248,113,113,0.45);" onclick="deleteCurrentPost()">삭제</button>
         <button class="btn btn-outline btn-sm" style="margin:0;" onclick="reportCurrentPost()">신고</button>
@@ -1373,7 +1373,7 @@ try {
     </div>
     <h2 id="pdTitle" style="margin:0 0 6px;font-size:18px;"></h2>
     <div id="pdMeta" style="font-size:12px;color:var(--sub);margin-bottom:12px;"></div>
-    <div id="pdBody" style="font-size:14px;line-height:1.55;white-space:pre-wrap;background:var(--surface);padding:12px;border-radius:12px;margin-bottom:12px;"></div>
+    <div id="pdBody" style="font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:var(--surface);padding:12px;border-radius:12px;margin-bottom:12px;"></div>
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px;">
       <button id="pdLikeBtn" class="btn btn-soft btn-sm" style="margin:0;" onclick="likeCurrentPost()">♥ 좋아요 0</button>
       <span id="pdCommentCount" style="font-size:12px;color:var(--sub);font-weight:700;">댓글 0개</span>
@@ -1525,6 +1525,8 @@ try {
         <button class="btn btn-soft btn-sm" style="margin:0;flex:0 0 auto;" onclick="joinTeamByCode()">팀 합류</button>
       </div>
       <button id="leaveTeamBtn" class="btn btn-outline btn-sm hidden" style="margin-top:8px;width:100%;" onclick="leaveTeamToSolo()">소속 나가기 (개인 공수 캘린더로 전환)</button>
+      <button id="settingsInviteBtn" class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;" onclick="startStaffInvite()">👥 직원 초대하기 (초대코드 발급)</button>
+      <div class="set-row-sub" id="settingsInviteSub" style="margin-top:6px;">초대 링크를 카톡으로 보내면 상대가 링크만 눌러도 앱 설치·가입 때 초대코드가 자동으로 채워집니다.</div>
     </div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
       <label style="margin-top:0;">매일 오늘몇공 알림 (기본 오후 6시)</label>
@@ -1569,6 +1571,23 @@ try {
     <button id="adminOverviewBtn" class="btn btn-dark hidden" style="margin-top:12px;" onclick="closeSettingsModal(); openAdminOverview()">👑 전체 현황(운영자)</button>
     <button id="settingsLaterBtn" class="btn btn-outline hidden" style="margin-top:12px;" onclick="skipOnboarding()">나중에 하기</button>
     <button class="btn btn-outline" style="margin-top:18px;color:var(--red);border-color:rgba(248,113,113,0.45);" onclick="logout()">로그아웃</button>
+  </div>
+</div>
+
+<!-- v5.7.1 직원 초대코드 발급 결과 (관리자·개인·직원 공통) -->
+<div id="inviteResultModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:17px;">👥 초대코드가 만들어졌습니다</h2>
+      <button class="btn btn-outline btn-sm" style="margin:0;flex:0 0 auto;" onclick="closeInviteResult()">닫기</button>
+    </div>
+    <div class="invite-box" style="text-align:center;">
+      <div style="font-size:12px;color:var(--sub);">초대코드</div>
+      <div id="inviteResultCode" class="invite-code"></div>
+    </div>
+    <div id="inviteResultHint" style="font-size:13px;color:var(--sub);line-height:1.55;margin-top:12px;"></div>
+    <button class="btn btn-primary" style="margin-top:14px;" onclick="shareInviteResult()">💬 카톡·문자로 초대 보내기</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="copyInviteResultCode()">📋 초대코드만 복사</button>
   </div>
 </div>
 
@@ -2168,7 +2187,8 @@ async function api(action, p = {}) {
     } else if (action === "delete_site") {
       r = await rpc("app_delete_site", { p_token: SB_TOKEN, p_site_id: p.site_id });
     } else if (action === "create_invite") {
-      r = await rpc("app_create_invite", { p_token: SB_TOKEN });
+      // v5.7.1: mode(current·new·solo)와 업체명을 같이 보낸다 (안 보내면 기존과 동일하게 동작)
+      r = await rpc("app_create_invite", { p_token: SB_TOKEN, p_mode: p.mode || null, p_team_name: p.team_name || null });
     } else if (action === "change_pin") {
       r = await rpc("app_change_pin", { p_token: SB_TOKEN, p_new_pin: p.new_pin });
     } else if (action === "get_chat_overview") {
@@ -2248,6 +2268,10 @@ function init() {
       enterApp();
     }
   }
+  /* v5.7.1: 초대 링크(?code=)나 안드로이드 앱이 넘겨준 초대코드는
+     로그인 전이면 가입 화면에, 이미 로그인했으면 팀 합류칸에 채우고 바로 확인을 띄운다. */
+  const pendingInvite = String(inviteParam || window.__inviteCode || "").trim().toUpperCase();
+  if (pendingInvite) setTimeout(function () { applyInviteCode(pendingInvite); }, 300);
 }
 
 /* v5.3: 자동 알림 기본 시각을 오후 6시(18:00)로 (아침엔 당일 공수를 알 수 없어서) */
@@ -4008,25 +4032,153 @@ function copyPaySheet() {
   copyTextToClipboard(activePaySheet.text, "정산서가 복사되었습니다. 카톡에 붙여넣기 하세요!");
 }
 
-async function issueInvite() {
-  toast("초대코드 생성 중...");
-  const r = await api("create_invite", { user_id: currentUser.user_id });
-  if (!r.ok) return toast(r.error);
-  document.getElementById("issuedInviteArea").classList.remove("hidden");
-  document.getElementById("issuedCodeText").textContent = r.invite_code;
-  loadDashboard();
+/* ===== v5.7.1: 직원·개인 계정도 초대코드를 만들 수 있다 =====
+   - 관리자     : 지금 팀 초대코드 바로 발급 (기존과 동일)
+   - 개인(solo_*): 업체명(팀명)을 받아 발급 → 직원이 코드를 쓰면 그 이름의 팀이 만들어지고 나는 관리자
+   - 팀 소속 직원: ① 현재 팀에 합류시키기(권한 변화 없음) ② 새 팀 만들어 독립하기(내가 그 팀 관리자) */
+const INVITE_LINK_BASE = "https://bks1029-ops.github.io/gongsu-check/?code=";
+let lastInvite = null;
+
+function myTeamIsSolo() {
+  return String((currentUser && currentUser.team_id) || "").indexOf("solo_") === 0;
+}
+
+async function startStaffInvite(inline) {
+  if (!currentUser) return;
+  const isAdm = currentUser.role === "admin";
+  let mode = "current", teamName = "";
+  if (!isAdm) {
+    if (myTeamIsSolo()) {
+      const nm = await appPrompt("", {
+        title: "업체명(팀명) 입력",
+        sub: "직원이 이 초대코드로 가입하면 아래 이름으로 팀이 만들어지고, 사장님이 그 팀의 관리자로 바뀝니다.",
+        placeholder: "예: 스마일산업",
+        okText: "다음",
+        icon: "site"
+      });
+      if (nm === null) return;
+      teamName = String(nm).trim();
+      if (!teamName) return toast("업체명을 입력해 주세요.");
+      mode = "solo";
+    } else {
+      const sel = await appPrompt("", {
+        title: "어떻게 초대할까요?",
+        sub: "지금 다니는 팀에 직원으로 합류시키거나, 새 팀을 만들어 사장님으로 독립할 수 있습니다.",
+        selectOptions: ["현재 팀에 합류시키기", "새 팀 만들어서 독립하기"],
+        allowCustom: false,
+        selectPlaceholder: "방식을 선택하세요",
+        okText: "다음",
+        icon: "shield"
+      });
+      if (sel === null) return;
+      if (sel === "새 팀 만들어서 독립하기") {
+        const nm = await appPrompt("", {
+          title: "새 업체명(팀명) 입력",
+          sub: "직원이 이 초대코드로 가입하면 새 팀이 만들어지고, 사장님이 그 팀의 관리자가 됩니다.",
+          placeholder: "예: 스마일설비",
+          okText: "다음",
+          icon: "site"
+        });
+        if (nm === null) return;
+        teamName = String(nm).trim();
+        if (!teamName) return toast("업체명을 입력해 주세요.");
+        mode = "new";
+      } else if (sel === "현재 팀에 합류시키기") {
+        mode = "current";
+      } else {
+        return;
+      }
+    }
+  }
+  await issueInviteFor(mode, teamName, !!inline);
+}
+
+async function issueInviteFor(mode, teamName, inline) {
+  toast("초대코드 만드는 중...");
+  const r = await api("create_invite", { mode: mode, team_name: teamName || "" });
+  if (!r || !r.ok) return toast((r && r.error) || "초대코드를 만들지 못했습니다.");
+  const res = {
+    code: r.invite_code,
+    mode: r.invite_mode || mode,
+    pendingName: r.pending_team_name || "",
+    teamName: r.team_name || ""
+  };
+  lastInvite = res;
+  if (inline && res.mode === "current") {
+    const area = document.getElementById("issuedInviteArea");
+    const txt = document.getElementById("issuedCodeText");
+    if (area && txt) { area.classList.remove("hidden"); txt.textContent = res.code; }
+    toast("초대코드 " + res.code + " 가 발급되었습니다.");
+    loadDashboard();
+    return;
+  }
+  showInviteResult(res);
+}
+
+async function issueInvite() { return startStaffInvite(true); }
+
+function inviteCodeFromUi() {
+  if (lastInvite && lastInvite.code) return lastInvite.code;
+  const el = document.getElementById("issuedCodeText");
+  return el ? String(el.textContent || "").trim() : "";
+}
+
+function showInviteResult(res) {
+  document.getElementById("inviteResultCode").textContent = res.code;
+  let hint = "";
+  if (res.mode === "solo") {
+    hint = "직원이 이 코드로 가입하면 <b>" + escHtml(res.pendingName) + "</b> 팀이 만들어지고, 사장님이 그 팀의 관리자로 바뀝니다.";
+  } else if (res.mode === "new") {
+    hint = "직원이 이 코드로 가입하면 <b>" + escHtml(res.pendingName) + "</b> 새 팀이 만들어지고, 사장님이 그 팀의 관리자가 됩니다. 지금 팀의 지난 공수 기록은 그 팀에 그대로 남습니다.";
+  } else if (currentUser && currentUser.role === "admin") {
+    hint = "직원이 이 코드로 가입하면 <b>" + escHtml(res.teamName || currentUser.team_name || "우리 팀") + "</b> 팀에 직원으로 합류합니다.";
+  } else {
+    hint = "직원이 이 코드로 가입하면 지금 팀에 직원으로 합류합니다. 관리자 권한은 기존 사장님이 직접 주셔야 합니다.";
+  }
+  document.getElementById("inviteResultHint").innerHTML = hint
+    + '<div style="margin-top:8px;">초대 링크를 보내면 상대가 링크만 눌러도 앱 설치·가입 때 초대코드가 자동으로 채워집니다.</div>';
+  document.getElementById("inviteResultModal").classList.remove("hidden");
+}
+
+function closeInviteResult() { document.getElementById("inviteResultModal").classList.add("hidden"); }
+
+function copyInviteResultCode() {
+  const code = inviteCodeFromUi();
+  if (!code) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(function () { toast("초대코드 " + code + " 를 복사했습니다."); }).catch(function () { toast("초대코드: " + code); });
+  } else {
+    toast("초대코드: " + code);
+  }
+}
+
+function inviteMessage(code) {
+  return "[오늘몇공 초대]\n" + INVITE_LINK_BASE + encodeURIComponent(code)
+    + "\n\n초대코드: " + code
+    + "\n(링크를 누르면 앱 설치·가입 때 초대코드가 자동으로 채워집니다)";
+}
+
+function shareMessageText(msg) {
+  if (window.AndroidBridge && window.AndroidBridge.shareText) {
+    window.AndroidBridge.shareText(msg);
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg);
+    toast("초대 문구가 복사되었습니다. 카톡에 붙여넣기 하세요!");
+  } else {
+    toast("초대코드: " + inviteCodeFromUi());
+  }
 }
 
 function shareInvite() {
-  const code = document.getElementById("issuedCodeText").textContent;
-  const appUrl = "https://bks1029-ops.github.io/gongsu-check/?code=" + encodeURIComponent(code);
-  const msg = `[오늘몇공 초대]\n아래 링크에서 앱 설치(또는 아이폰 바로 열기)를 해 주세요.\n${appUrl}\n\n초대코드: ${code}`;
-  if (window.AndroidBridge && window.AndroidBridge.shareText) {
-    window.AndroidBridge.shareText(msg);
-  } else {
-    navigator.clipboard && navigator.clipboard.writeText(msg);
-    toast("초대 문구가 복사되었습니다.");
-  }
+  const code = inviteCodeFromUi();
+  if (code) shareMessageText(inviteMessage(code));
+}
+
+function shareInviteResult() {
+  const code = inviteCodeFromUi();
+  if (code) shareMessageText(inviteMessage(code));
 }
 
 async function editMyWage() {
@@ -4299,6 +4451,7 @@ function openChatRoom(roomId, title, roomObj) {
   box.innerHTML = "";
   chatListSig = null;
   chatForceBottom = true;
+  chatAutoStick = true;
   chatMsgsState = loadChatCache(roomId);
   if (chatMsgsState.length) renderChatMessages(chatMsgsState, { force: true, bottom: true });
   loadMessages();
@@ -4321,6 +4474,18 @@ function closeChatRoom() {
 
 function escHtml(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* v5.7.1: 글 본문의 http(s) 주소를 눌러서 열 수 있는 링크로 바꾼다.
+   (escape 를 먼저 해서 본문의 <, >, " 는 그대로 글자로 남기고, 주소만 <a> 로 감싼다) */
+function linkifyText(text) {
+  const escaped = escHtml(text || "");
+  return escaped.replace(/https?:\/\/[^\s<>"']+/g, function (raw) {
+    let url = raw, tail = "";
+    while (/[).,;:!?\]]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
+    if (!url || url.length < 9) return raw;
+    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent-text);text-decoration:underline;word-break:break-all;">' + url + '</a>' + tail;
+  });
 }
 
 function fmtFileSize(bytes) {
@@ -4436,6 +4601,59 @@ function loadChatCache(roomId) {
   } catch (e) { return []; }
 }
 
+/* ===== v5.7.1: 채팅방을 열면 사진이 다 로드된 뒤에도 맨 아래(마지막 대화)에 머물게 =====
+   사진(<img>)은 DOM 에 붙은 뒤에야 높이가 정해지기 때문에, 한 번만 내리면
+   사진 높이만큼 마지막 대화가 아래로 밀려 화면이 위쪽에서 멈춘 것처럼 보인다. */
+let chatAutoStick = false;   // 지금 바닥(마지막 대화)을 보고 있는가
+let chatResizeObs = null;
+
+function chatNearBottom(box) {
+  return box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+}
+
+/* #chatMessages 높이나 그 안의 말풍선(사진) 높이가 바뀌면 바닥 고정을 유지한다 */
+function hookChatResize(box) {
+  if (typeof ResizeObserver === "undefined" || !box) return;
+  if (!chatResizeObs) {
+    chatResizeObs = new ResizeObserver(function () {
+      if (!chatAutoStick) return;
+      const b = document.getElementById("chatMessages");
+      if (b) b.scrollTop = b.scrollHeight;
+    });
+  }
+  chatResizeObs.disconnect();
+  chatResizeObs.observe(box);
+  Array.prototype.forEach.call(box.children, function (el) { chatResizeObs.observe(el); });
+}
+
+function chatStickToBottom(box) {
+  if (!box) return;
+  chatAutoStick = true;
+  box.scrollTop = box.scrollHeight;
+  // 레이아웃이 확정된 다음 프레임에 한 번 더 (글꼴·줄바꿈 반영)
+  requestAnimationFrame(function () {
+    if (!chatAutoStick) return;
+    box.scrollTop = box.scrollHeight;
+    requestAnimationFrame(function () {
+      if (chatAutoStick) box.scrollTop = box.scrollHeight;
+    });
+  });
+  // 사진이 늦게 도착하면 그 높이만큼 다시 내려 준다
+  Array.prototype.forEach.call(box.querySelectorAll("img"), function (img) {
+    const relower = function () { if (chatAutoStick) box.scrollTop = box.scrollHeight; };
+    if (!img.complete) img.addEventListener("load", relower);
+    img.addEventListener("error", relower);
+  });
+  hookChatResize(box);
+}
+
+/* 사용자가 위로 올려 예전 대화를 보는 중이면 바닥 고정을 풀어 준다 */
+(function () {
+  const box = document.getElementById("chatMessages");
+  if (!box) return;
+  box.addEventListener("scroll", function () { chatAutoStick = chatNearBottom(box); }, { passive: true });
+})();
+
 /* 메시지 목록 그리기 — 지문이 같으면 DOM을 다시 만들지 않아 스크롤이 튀지 않는다 */
 function renderChatMessages(msgs, opts) {
   opts = opts || {};
@@ -4444,7 +4662,7 @@ function renderChatMessages(msgs, opts) {
   const list = msgs || [];
   const sig = chatMsgSignature(list);
   if (sig === chatListSig && !opts.force) {
-    if (opts.bottom) box.scrollTop = box.scrollHeight;
+    if (opts.bottom) chatStickToBottom(box);
     return false;
   }
   const wasBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
@@ -4468,8 +4686,12 @@ function renderChatMessages(msgs, opts) {
   if (!list.length) {
     box.innerHTML = '<div style="text-align:center;color:var(--chat-meta);margin-top:40px;font-size:13px;">첫 메시지를 보내보세요!</div>';
   }
-  if (opts.bottom || chatForceBottom || wasBottom) box.scrollTop = box.scrollHeight;
-  else box.scrollTop = prevTop;
+  if (opts.bottom || chatForceBottom || wasBottom) {
+    chatStickToBottom(box);
+  } else {
+    box.scrollTop = prevTop;
+    hookChatResize(box);
+  }
   chatForceBottom = false;
   return true;
 }
@@ -4777,6 +4999,34 @@ async function joinTeamByCode() {
   closeSettingsModal();
   enterApp();
 }
+
+/* v5.7.1: 초대 링크(웹 ?code=)나 안드로이드 앱(딥링크·설치 리퍼러)이 넘겨준 코드를 처리한다.
+   로그인 전  → 회원가입의 초대코드 칸에 넣고 가입 화면으로
+   로그인 후  → 소속 팀 칸에 넣고 바로 합류 확인 장을 띄워 복사·붙여넣기 없이 합류 */
+async function applyInviteCode(raw) {
+  const code = String(raw || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,12}$/.test(code)) return;
+  window.__inviteCode = code;
+  if (!currentUser) {
+    const jc = document.getElementById("joinCode");
+    if (jc) jc.value = code;
+    switchAuthTab("join");
+    toast("초대코드 " + code + " 가 입력되었습니다. 가입을 마쳐 주세요.");
+    return;
+  }
+  openSettingsModal();
+  const inp = document.getElementById("joinTeamCodeInput");
+  if (inp) inp.value = code;
+  const ok = await appConfirm("", {
+    title: "초대코드로 팀 합류",
+    sub: "초대코드 " + code + " 로 지금 소속 팀을 옮길까요?\n지금 팀에서 입력한 공수 기록은 그 팀에 그대로 남습니다.",
+    okText: "합류하기",
+    icon: "shield"
+  });
+  if (!ok) return;   // 취소해도 코드는 칸에 남아 있어 직접 누를 수 있다
+  await joinTeamByCode();
+}
+window.__applyInviteCode = applyInviteCode;
 
 function saveReminderSetting() {
   const enabled = document.getElementById("dailyNotifCheck").checked;
@@ -5724,7 +5974,7 @@ async function openPostDetailModal(post) {
   document.getElementById("pdCat").textContent = post.category || "자유";
   document.getElementById("pdTitle").textContent = post.title || "";
   document.getElementById("pdMeta").textContent = `${post.author_name || "익명"}${post.author_team ? " · " + post.author_team : ""} · ${(post.created_at || "").slice(0, 10)}`;
-  document.getElementById("pdBody").textContent = post.body || "";
+  document.getElementById("pdBody").innerHTML = linkifyText(post.body || "");
   document.getElementById("pdLikeBtn").textContent = `♥ 좋아요 ${post.likes || 0}`;
   /* v5.6.6: 본인 글 또는 운영자(전체 글)만 수정·삭제 */
   const canManage = String(post.author_id) === String(currentUser.user_id) || isOperator();
@@ -5823,7 +6073,8 @@ const ANDROID_BACK_OVERLAYS = [
   { id: "postDetailModal", close: closePostDetailModal },
   { id: "postComposeModal", close: closePostComposeModal },
   { id: "recordModal", close: closeRecordModal },
-  { id: "settingsModal", close: closeSettingsModal }
+  { id: "settingsModal", close: closeSettingsModal },
+  { id: "inviteResultModal", close: closeInviteResult }
 ];
 
 function isOverlayOpen(id) {

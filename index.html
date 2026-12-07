@@ -166,32 +166,41 @@
     <h1>오늘몇공 (Android)</h1>
     <p class="desc">공수 입력 · 내 공수 확인 · 현장 채팅을<br />한 화면에서 간편하게 확인하세요.</p>
     <div id="inviteCodeBanner" style="display:none;background:rgba(250,204,21,0.12);color:#FDE68A;border:1px solid rgba(250,204,21,0.26);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;margin-bottom:14px;"></div>
-    <a id="apkDlBtn" class="dl-btn" href="./gongsu-check.apk" download="오늘몇공.apk" onclick="copyInviteOnDownload()">📥 안드로이드 앱(.apk) 다운로드</a>
+    <a id="playBtn" class="dl-btn" href="https://play.google.com/store/apps/details?id=com.smileindustry.attendance" style="margin-bottom:10px;">▶ 구글 플레이에서 설치</a>
+    <a id="apkDlBtn" class="dl-btn dark" href="./gongsu-check.apk" download="오늘몇공.apk" onclick="copyInviteOnDownload()">📥 설치 파일(.apk) 직접 다운로드</a>
+    <a id="openAppBtn" class="dl-btn dark" href="smileattendance://invite" style="margin-top:10px;display:none;">📱 앱이 이미 있다면 바로 열기</a>
     <a id="webAppBtn" class="dl-btn dark" href="./app.html" style="margin-top:10px;">🍎 아이폰 · 웹으로 바로 열기</a>
-    <div class="meta">안드로이드 v5.7.0 · 오늘몇공 (약 6.1MB) · 아이폰은 설치 없이 바로 실행</div>
+    <div class="meta">안드로이드 v5.7.1 · 오늘몇공 · 아이폰은 설치 없이 바로 실행</div>
   </div>
 
   <div class="card" style="margin-bottom:14px;">
-    <h2>🆕 v5.7.0 달라진 점</h2>
+    <h2>🆕 v5.7.1 달라진 점</h2>
     <div class="step">
       <div class="num">1</div>
       <div>
-        <div class="step-title">구글 플레이 스토어 출시용으로 <b>다시 빌드</b>했습니다</div>
-        <div class="step-sub">플레이 스토어가 요구하는 최신 안드로이드 기준(API 36)으로 앱을 다시 만들었습니다. 스토어에 올린 것과 같은 설치 파일입니다.</div>
+        <div class="step-title">초대 링크로 설치하면 <b>초대코드가 자동 입력</b>됩니다</div>
+        <div class="step-sub">사장님이 보낸 초대 링크를 누르고 설치하면, 앱 첫 실행 때 초대코드가 저절로 채워집니다. 직접 복사해서 붙여넣을 필요가 없습니다.</div>
       </div>
     </div>
     <div class="step">
       <div class="num">2</div>
       <div>
-        <div class="step-title">상단 헤더·하단 탭바가 <b>상태바에 가리지 않습니다</b></div>
-        <div class="step-sub">최신 안드로이드는 화면을 상태바·내비게이션 바 아래까지 그립니다. 헤더와 탭바에 여백을 넣어 '오늘몇공' 제목과 메뉴가 가려지지 않게 했습니다.</div>
+        <div class="step-title">직원·개인 계정도 <b>직원 초대하기</b>를 쓸 수 있습니다</div>
+        <div class="step-sub">⚙️ 설정 &gt; 소속 팀에서 초대코드를 만들 수 있습니다. 혼자 쓰던 분은 업체명을 한 번 입력하면 그 코드로 직원이 가입할 때 사장님(관리자)이 됩니다. 다른 팀에 다니던 분은 “현재 팀에 합류”와 “새 팀 만들어 독립” 중에 고를 수 있습니다.</div>
       </div>
     </div>
     <div class="step">
       <div class="num">3</div>
       <div>
-        <div class="step-title">공수·정산·채팅은 <b>그대로</b></div>
-        <div class="step-sub">광고는 헤더 바로 아래, 탭바는 화면 맨 아래. 공수 입력, 출근달력 직원별 표시와 이번달 공수 요약, 월별 정산, 현장 채팅·사진 공유, 광장, 오후 6시 알림까지 쓰시던 기능은 하나도 바뀌지 않았습니다.</div>
+        <div class="step-title">광장 글의 <b>긴 주소가 잘리지 않고 눌러서 열립니다</b></div>
+        <div class="step-sub">구인·숙소 글에 붙은 링크가 화면 밖으로 넘치지 않고 줄바꿈되며, 누르면 브라우저로 열립니다.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div>
+        <div class="step-title">채팅방을 열면 <b>사진이 다 뜬 뒤에도 맨 아래</b>로 내려갑니다</div>
+        <div class="step-sub">사진이 늦게 뜨면서 화면이 중간에서 멈추던 문제를 고쳤습니다. 공수 입력·달력·정산·채팅 기능은 그대로입니다.</div>
       </div>
     </div>
     <div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.32);color:#86EFAC;border-radius:14px;padding:12px 14px;font-size:13px;margin-top:14px;">
@@ -205,8 +214,8 @@
     <div class="step">
       <div class="num">1</div>
       <div>
-        <div class="step-title">위 노란 버튼 [앱 다운로드] 누르기</div>
-        <div class="step-sub">잠시 기다리시면 휴대폰에 설치 파일이 저장됩니다.</div>
+        <div class="step-title">위 노란 버튼 [구글 플레이에서 설치] 누르기</div>
+        <div class="step-sub">플레이 스토어가 열리면 [설치]를 누르세요. 스토어를 쓰기 어려우면 아래 검은 버튼으로 설치 파일을 직접 받아도 됩니다.</div>
       </div>
     </div>
     <div class="step">
@@ -260,12 +269,38 @@
     document.getElementById("kakaoWarn").style.display = "block";
   }
   const urlCode = new URLSearchParams(location.search).get("code");
+  const PLAY_URL = "https://play.google.com/store/apps/details?id=com.smileindustry.attendance";
   if (urlCode) {
     const clean = urlCode.trim().toUpperCase();
     const banner = document.getElementById("inviteCodeBanner");
     banner.style.display = "block";
-    banner.innerHTML = `초대코드 <b>${clean}</b> 포함됨 · 웹으로 열면 자동 입력됩니다`;
+    banner.innerHTML = `초대코드 <b>${clean}</b> 포함됨 · 구글로 설치하면 앱 첫 실행 때 자동으로 채워집니다`;
     document.getElementById("webAppBtn").href = "./app.html?code=" + encodeURIComponent(clean);
+
+    /* v5.7.1: 플레이 스토어 설치 리퍼러로 초대코드를 실어 보낸다.
+       (앱이 첫 실행 때 설치 리퍼러를 읽어 가입 화면·팀 합류칸에 자동 입력) */
+    const play = document.getElementById("playBtn");
+    play.href = PLAY_URL + "&referrer=" + encodeURIComponent("code=" + clean);
+    play.classList.remove("dark");
+    document.getElementById("apkDlBtn").classList.add("dark");
+
+    /* v5.7.1: 앱이 이미 깔려 있으면 누르자마자 초대코드를 들고 바로 열린다 */
+    const openApp = document.getElementById("openAppBtn");
+    openApp.style.display = "block";
+    openApp.href = "smileattendance://invite?code=" + encodeURIComponent(clean);
+
+    /* 안드로이드면 앱 열기를 한 번 자동으로 시도한다 (앱이 없으면 조용히 실패) */
+    if (/Android/i.test(navigator.userAgent)) {
+      setTimeout(function () {
+        try {
+          const f = document.createElement("iframe");
+          f.style.display = "none";
+          f.src = "smileattendance://invite?code=" + encodeURIComponent(clean);
+          document.body.appendChild(f);
+          setTimeout(function () { try { f.parentNode.removeChild(f); } catch (e) {} }, 1500);
+        } catch (e) {}
+      }, 1200);
+    }
   }
   function copyInviteOnDownload() {
     if (urlCode && navigator.clipboard) {
